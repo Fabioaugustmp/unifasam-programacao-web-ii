@@ -8,6 +8,33 @@ import { listTasks } from './services/taskApi';
 const STATUSES = ['A fazer', 'Em andamento', 'Em revisão', 'Concluído'];
 
 function App() {
+  const [tasks, setTasks] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let isIgnored = false;
+
+    listTasks()
+      .then((loadedTasks) => {
+        if (!isIgnored) setTasks(loadedTasks);
+      })
+      .catch((requestError) => {
+        if (!isIgnored) setError(requestError.message);
+      })
+      .finally(() => {
+        if (!isIgnored) setIsLoading(false);
+      });
+
+    return () => {
+      isIgnored = true;
+    };
+  }, []);
+
+  async function handleCreate(taskData) {
+    const createdTask = await createTask(taskData);
+    setTasks((currentTasks) => [...currentTasks, createdTask]);
+  }
 
   const [tasks, setTasks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
