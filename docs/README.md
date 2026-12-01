@@ -76,3 +76,7 @@ cd flowdesk && npm install && npm run dev
 ```
 
 O backend precisa do MySQL em execução para iniciar. Sem ele, o servidor avisa o problema e encerra.
+
+## Rodando com Docker
+
+O passo a passo para subir o projeto inteiro em containers está em [docker.md](docker.md). Os arquivos de Docker ainda serão criados, conforme a frente F do [roadmap](roadmap.md).
