@@ -3,9 +3,9 @@ import './App.css'
 import ProjectHeader from './components/ProjectHeader';
 import TaskCard from './components/TaskCard';
 import TaskColumn from './components/TaskColumn';
-import TaskForm from './components/TaskForm';
-import { TASK_STATUSES } from './constants/task';
-import { createTask, listTasks } from './services/taskApi';
+import { listTasks } from './services/taskApi';
+
+const STATUSES = ['A fazer', 'Em andamento', 'Em revisão', 'Concluído'];
 
 function App() {
   const [tasks, setTasks] = useState([]);
@@ -36,6 +36,18 @@ function App() {
     setTasks((currentTasks) => [...currentTasks, createdTask]);
   }
 
+  const [tasks, setTasks] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  //Carregar as informações quando o meu app renderizar
+  useEffect(() => {
+    listTasks()
+      .then(setTasks)
+      .catch((requestError) => setError(requestError.message))
+      .finally(() => setIsLoading(false))
+  }, []);
+
   function handleComplete(taskId) {
     console.log('Tarefa Concluída:', taskId);
   }
@@ -43,26 +55,13 @@ function App() {
   return (
     <main className='app'>
       <ProjectHeader />
-      <TaskForm onCreate={handleCreate} />
-      {isLoading && <p>Carregando tarefas...</p>}
-      {error && <p role="alert">{error}</p>}
-      {TASK_STATUSES.map((status) => (
-        <TaskColumn key={status} title={status}>
-          {tasks
-            .filter((task) => task.status === status)
-            .map((task) => (
-              <TaskCard
-                key={task.id}
-                id={task.id}
-                title={task.title}
-                assignee={task.assignee}
-                priority={task.priority}
-                completed={task.status === 'Concluído'}
-                onComplete={handleComplete}
-              />
-            ))}
-        </TaskColumn>
+
+      {isLoading && <p>Carregando tarefas ...</p>}
+      {error && <p role='alert'>{error}</p>}
+      {STATUSES.map((status) => (
+          <TaskColumn key={status} title={status}/>
       ))}
+    
     </main >
   );
 }
